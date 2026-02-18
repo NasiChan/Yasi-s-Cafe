@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yasi's Café ☕</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream:#fff8f0;--warm:#ffe8cc;--peach:#ffcba4;--rose:#f4a5a5;
+    --dusty:#d4a0b5;--plum:#8b5e83;--brown:#6b3f3f;--dark:#3a2323;
+    --mint:#a8d8b9;--sky:#a8c8e8;--gold:#f5c842;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Nunito',sans-serif;background:var(--cream);color:var(--dark);min-height:100vh;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle at 20% 30%,rgba(244,165,165,.15) 0%,transparent 50%),radial-gradient(circle at 80% 70%,rgba(212,160,181,.15) 0%,transparent 50%),radial-gradient(circle at 50% 50%,rgba(255,200,160,.1) 0%,transparent 60%);pointer-events:none;z-index:0;}
+  .page{position:relative;z-index:1;}
+  .screen{display:none;min-height:100vh;}
+  .screen.active{display:flex;flex-direction:column;}
+
+  /* LANDING */
+  #landing{align-items:center;justify-content:center;text-align:center;padding:40px 20px;}
+  .neon-sign{background:var(--dark);border-radius:24px;padding:40px 50px;box-shadow:0 0 30px rgba(244,165,165,.4),0 0 60px rgba(244,165,165,.2),inset 0 0 30px rgba(255,255,255,.03);border:3px solid rgba(244,165,165,.5);max-width:520px;width:100%;margin-bottom:30px;animation:signPulse 3s ease-in-out infinite;}
+  @keyframes signPulse{0%,100%{box-shadow:0 0 30px rgba(244,165,165,.4),0 0 60px rgba(244,165,165,.2),inset 0 0 30px rgba(255,255,255,.03);}50%{box-shadow:0 0 40px rgba(244,165,165,.6),0 0 80px rgba(244,165,165,.3),inset 0 0 30px rgba(255,255,255,.05);}}
+  .neon-sign h1{font-family:'Fredoka One',cursive;font-size:clamp(3rem,10vw,5rem);color:var(--rose);line-height:1;letter-spacing:2px;text-shadow:0 0 10px rgba(244,165,165,.8),0 0 20px rgba(244,165,165,.5),0 0 40px rgba(244,165,165,.3);}
+  .neon-sign .tagline{font-family:'Caveat',cursive;font-size:1.4rem;color:var(--peach);margin-top:10px;opacity:.9;}
+  .landing-note{font-size:1rem;color:var(--plum);font-weight:600;margin-bottom:30px;font-style:italic;}
+  .btn-row{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-bottom:20px;}
+  .btn{font-family:'Fredoka One',cursive;font-size:1.15rem;padding:14px 28px;border:none;border-radius:50px;cursor:pointer;transition:transform .15s,box-shadow .15s;letter-spacing:.5px;}
+  .btn:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.15);}
+  .btn:active{transform:translateY(0);}
+  .btn-primary{background:var(--rose);color:#fff;box-shadow:0 4px 15px rgba(244,165,165,.4);}
+  .btn-secondary{background:var(--warm);color:var(--brown);border:2px solid var(--peach);}
+  .btn-ghost{background:transparent;color:var(--plum);font-size:.95rem;font-family:'Caveat',cursive;font-weight:600;text-decoration:underline;padding:8px 16px;}
+  .floating-items{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+  .float-el{position:absolute;font-size:1.8rem;animation:floatUp linear infinite;opacity:.25;}
+  @keyframes floatUp{0%{transform:translateY(110vh) rotate(0deg);opacity:0;}10%{opacity:.25;}90%{opacity:.25;}100%{transform:translateY(-10vh) rotate(360deg);opacity:0;}}
+
+  /* ════════════════════════
+     AVATAR PICKER
+  ════════════════════════ */
+  #avatar{align-items:center;padding:40px 20px 60px;gap:20px;}
+  .section-title{font-family:'Fredoka One',cursive;font-size:2.2rem;color:var(--plum);text-align:center;}
+  .avatar-builder{display:flex;gap:36px;flex-wrap:wrap;justify-content:center;max-width:900px;width:100%;}
+
+  /* ── Funko box ── */
+  .funko-stage{display:flex;flex-direction:column;align-items:center;gap:14px;flex-shrink:0;}
+  .funko-bubble{background:#fff;border:2px solid var(--peach);border-radius:14px;padding:8px 14px;font-family:'Caveat',cursive;font-size:1rem;color:var(--brown);max-width:210px;text-align:center;position:relative;box-shadow:0 3px 10px rgba(0,0,0,.08);animation:bobble 2.5s ease-in-out infinite;}
+  .funko-bubble::after{content:'';position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);border:10px solid transparent;border-top-color:var(--peach);border-bottom:none;}
+  @keyframes bobble{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+
+  .funko-box{width:200px;height:250px;background:linear-gradient(155deg,#fff 0%,#f5eef8 100%);border-radius:16px 16px 8px 8px;border:3px solid var(--plum);position:relative;box-shadow:6px 8px 0 rgba(139,94,131,.28),0 0 0 1px rgba(139,94,131,.1);display:flex;flex-direction:column;align-items:center;overflow:hidden;}
+  .funko-box-top{position:absolute;top:0;left:0;right:0;height:32px;background:var(--plum);display:flex;align-items:center;justify-content:center;}
+  .funko-box-logo{font-family:'Fredoka One',cursive;font-size:.82rem;color:#fff;letter-spacing:1.5px;}
+  .funko-box-window{position:absolute;top:32px;left:10px;right:10px;bottom:28px;border-radius:4px;background:rgba(255,255,255,.5);border:2px solid rgba(139,94,131,.18);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  .funko-box-bottom{position:absolute;bottom:0;left:0;right:0;height:26px;background:var(--plum);display:flex;align-items:center;justify-content:center;}
+  .funko-box-label{font-family:'Fredoka One',cursive;font-size:.78rem;color:#fff;letter-spacing:.5px;}
+  #funkoSVG{width:150px;height:178px;}
+
+  /* ── Controls ── */
+  .avatar-controls{background:#fff;border-radius:24px;padding:24px 22px;box-shadow:0 8px 30px rgba(139,94,131,.12);display:flex;flex-direction:column;gap:16px;min-width:280px;flex:1;max-width:420px;}
+  .ctrl-label{font-weight:800;font-size:.78rem;text-transform:uppercase;letter-spacing:1px;color:var(--plum);margin-bottom:7px;display:block;}
+  .swatch-row{display:flex;flex-wrap:wrap;gap:8px;}
+  .swatch{width:30px;height:30px;border-radius:50%;border:3px solid transparent;cursor:pointer;transition:all .15s;flex-shrink:0;}
+  .swatch:hover,.swatch.sel{border-color:var(--dark);transform:scale(1.15);}
+  .option-row{display:flex;flex-wrap:wrap;gap:7px;}
+  .opt-btn{padding:6px 12px;border-radius:50px;border:2px solid var(--peach);background:var(--warm);font-family:'Nunito',sans-serif;font-weight:700;font-size:.8rem;cursor:pointer;transition:all .15s;color:var(--brown);}
+  .opt-btn:hover{background:var(--peach);}
+  .opt-btn.sel{background:var(--plum);color:#fff;border-color:var(--plum);}
+
+  /* CAFÉ */
+  #cafe{flex-direction:row;align-items:flex-start;min-height:100vh;padding:0;}
+  .cafe-sidebar{width:270px;min-height:100vh;background:var(--dark);padding:26px 18px;flex-shrink:0;display:flex;flex-direction:column;gap:22px;}
+  .cafe-logo{font-family:'Fredoka One',cursive;font-size:1.7rem;color:var(--rose);text-align:center;text-shadow:0 0 15px rgba(244,165,165,.5);}
+  .avatar-mini{display:flex;flex-direction:column;align-items:center;gap:8px;}
+  .avatar-mini-box{width:74px;height:90px;background:rgba(255,255,255,.05);border-radius:10px;border:2px solid var(--rose);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+  #miniAvatarSVG{width:64px;height:78px;}
+  .avatar-mini-name{font-family:'Caveat',cursive;font-size:.98rem;color:var(--peach);font-weight:600;text-align:center;}
+  .menu-section-title{font-family:'Fredoka One',cursive;font-size:.95rem;color:var(--peach);margin-bottom:7px;opacity:.8;}
+  .menu-item{display:flex;align-items:center;gap:10px;padding:9px 13px;border-radius:12px;cursor:pointer;transition:all .15s;color:var(--warm);font-size:.93rem;font-weight:700;border:1px solid transparent;}
+  .menu-item:hover{background:rgba(255,255,255,.08);border-color:rgba(244,165,165,.3);}
+  .menu-item-emoji{font-size:1.2rem;}
+  .staff-link{margin-top:auto;text-align:center;}
+  .staff-link a{font-family:'Caveat',cursive;font-size:1rem;color:rgba(255,255,255,.3);text-decoration:none;transition:color .2s;}
+  .staff-link a:hover{color:var(--dusty);}
+  .cafe-content{flex:1;padding:38px;display:flex;flex-direction:column;gap:28px;min-height:100vh;}
+  .cafe-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+  .cafe-header h2{font-family:'Fredoka One',cursive;font-size:1.9rem;color:var(--plum);}
+  .addons-row{display:flex;gap:10px;flex-wrap:wrap;}
+  .addon-chip{font-size:.8rem;font-weight:700;padding:6px 13px;border-radius:50px;border:2px solid var(--peach);background:#fff;cursor:pointer;transition:all .15s;color:var(--brown);}
+  .addon-chip:hover{background:var(--warm);}
+  .addon-chip.addon-on{background:var(--gold);border-color:var(--gold);color:var(--dark);}
+  .menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;}
+  .menu-card{background:#fff;border-radius:18px;padding:20px 18px;cursor:pointer;border:2px solid transparent;box-shadow:0 4px 15px rgba(0,0,0,.06);transition:all .2s;display:flex;flex-direction:column;gap:8px;}
+  .menu-card:hover{transform:translateY(-4px);box-shadow:0 10px 25px rgba(139,94,131,.15);border-color:var(--peach);}
+  .card-emoji{font-size:2.2rem;}
+  .card-name{font-family:'Fredoka One',cursive;font-size:1.1rem;color:var(--brown);}
+  .card-desc{font-size:.8rem;color:#888;line-height:1.4;}
+  .card-tag{font-size:.7rem;font-weight:800;color:var(--plum);text-transform:uppercase;letter-spacing:.5px;opacity:.7;}
+  .cafe-main-area{display:flex;gap:26px;align-items:flex-start;flex-wrap:wrap;}
+  .cafe-menu-area{flex:1;min-width:280px;}
+  .receipt-panel{background:#fffdf9;border-radius:18px;border:2px dashed var(--peach);padding:26px;max-width:400px;flex-shrink:0;font-family:'Courier New',monospace;box-shadow:0 6px 20px rgba(0,0,0,.06);position:relative;overflow:hidden;}
+  .receipt-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:6px;background:repeating-linear-gradient(90deg,var(--rose) 0,var(--rose) 10px,var(--peach) 10px,var(--peach) 20px,var(--gold) 20px,var(--gold) 30px);}
+  .receipt-top{text-align:center;border-bottom:2px dashed var(--peach);padding-bottom:14px;margin-bottom:14px;}
+  .receipt-logo{font-family:'Fredoka One',cursive;font-size:1.35rem;color:var(--rose);}
+  .receipt-sub{font-size:.76rem;color:#aaa;}
+  .receipt-row{display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:7px;color:var(--brown);}
+  .receipt-row.receipt-content{flex-direction:column;gap:5px;background:var(--warm);border-radius:10px;padding:11px;margin:10px 0;}
+  .receipt-content-label{font-size:.68rem;color:#999;text-transform:uppercase;}
+  .receipt-content-text{font-family:'Nunito',sans-serif;font-size:.97rem;font-weight:700;color:var(--brown);line-height:1.4;}
+  .receipt-total{border-top:2px dashed var(--peach);padding-top:10px;margin-top:4px;font-weight:bold;}
+  .receipt-tip{text-align:center;font-family:'Caveat',cursive;font-size:1rem;color:var(--plum);margin-top:10px;padding-top:10px;border-top:1px solid var(--peach);}
+  .receipt-placeholder{text-align:center;color:#ccc;padding:36px 0;font-family:'Caveat',cursive;font-size:1.15rem;}
+  .confetti-piece{position:fixed;width:10px;height:10px;border-radius:2px;animation:confettiFall 1.5s ease-in forwards;pointer-events:none;z-index:999;}
+  @keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1;}100%{transform:translateY(100vh) rotate(720deg);opacity:0;}}
+
+  /* STAFF */
+  #staff{align-items:center;justify-content:center;padding:40px 20px;}
+  .staff-room{background:#fff;border-radius:28px;padding:38px;max-width:510px;width:100%;box-shadow:0 12px 40px rgba(139,94,131,.15);text-align:center;}
+  .staff-room .door-emoji{font-size:3.6rem;margin-bottom:14px;display:block;}
+  .staff-room h2{font-family:'Fredoka One',cursive;font-size:1.9rem;color:var(--plum);margin-bottom:14px;}
+  .staff-note{font-family:'Caveat',cursive;font-size:1.1rem;color:var(--brown);line-height:1.7;margin-bottom:26px;background:var(--warm);border-radius:16px;padding:18px;text-align:left;}
+  .staff-btns{display:flex;flex-direction:column;gap:11px;}
+  .breathing-circle{width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,var(--peach),var(--rose));margin:18px auto;animation:breathe 4s ease-in-out infinite;box-shadow:0 0 30px rgba(244,165,165,.4);}
+  @keyframes breathe{0%,100%{transform:scale(1);}50%{transform:scale(1.35);}}
+  .breathing-text{text-align:center;font-family:'Caveat',cursive;font-size:1.15rem;color:var(--plum);margin-top:8px;}
+  .prefill-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px;}
+  .prefill-btn{background:var(--warm);border:2px solid var(--peach);border-radius:12px;padding:11px;font-family:'Caveat',cursive;font-size:.97rem;color:var(--brown);cursor:pointer;text-align:left;line-height:1.4;transition:all .15s;}
+  .prefill-btn:hover{background:var(--peach);}
+  .hidden{display:none!important;}
+
+  @media(max-width:768px){#cafe{flex-direction:column;}.cafe-sidebar{width:100%;min-height:auto;flex-direction:row;flex-wrap:wrap;padding:14px;gap:10px;}.cafe-logo{font-size:1.3rem;}.staff-link{margin:0;}.cafe-content{padding:18px;}.menu-grid{grid-template-columns:1fr 1fr;}.avatar-builder{flex-direction:column;align-items:center;}}
+  @media(max-width:480px){.menu-grid{grid-template-columns:1fr;}.prefill-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="floating-items" id="floaters"></div>
+
+<!-- LANDING -->
+<div class="screen active page" id="landing">
+  <div class="neon-sign">
+    <h1>Yasi's Café ☕</h1>
+    <p class="tagline">Serving serotonin since today.</p>
+  </div>
+  <p class="landing-note">No pressure to feel better. Just hang out. 🌸</p>
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="goTo('avatar')">Build Your Funko ✨</button>
+    <button class="btn btn-secondary" onclick="enterCafe()">Skip → Enter Café</button>
+  </div>
+  <button class="btn btn-ghost" onclick="goTo('staff')">🔒 Staff Only</button>
+</div>
+
+<!-- AVATAR PICKER -->
+<div class="screen page" id="avatar">
+  <h2 class="section-title" style="margin-top:40px;">Build Your Funko Pop! 🎀</h2>
+  <p style="text-align:center;color:var(--plum);font-size:.93rem;margin-bottom:10px;">You're the customer today. Make yourself at home.</p>
+
+  <div class="avatar-builder">
+    <!-- LIVE PREVIEW -->
+    <div class="funko-stage">
+      <div class="funko-bubble" id="avatarBubble">hi… one serotonin please 🥺</div>
+      <div class="funko-box">
+        <div class="funko-box-top"><span class="funko-box-logo">POP! CAFÉ</span></div>
+        <div class="funko-box-window">
+          <svg id="funkoSVG" viewBox="0 0 160 190" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div class="funko-box-bottom"><span class="funko-box-label">Yasi — Café Edition</span></div>
+      </div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="avatar-controls">
+      <div><span class="ctrl-label">Skin Tone</span><div class="swatch-row" id="skinOpts"></div></div>
+      <div><span class="ctrl-label">Hair Style</span><div class="option-row" id="hairOpts"></div></div>
+      <div><span class="ctrl-label">Hair Colour</span><div class="swatch-row" id="hairColorOpts"></div></div>
+      <div><span class="ctrl-label">Outfit</span><div class="option-row" id="outfitOpts"></div></div>
+      <div><span class="ctrl-label">Outfit Colour</span><div class="swatch-row" id="outfitColorOpts"></div></div>
+      <div><span class="ctrl-label">Accessory</span><div class="option-row" id="accessoryOpts"></div></div>
+      <div><span class="ctrl-label">Mood Aura</span><div class="option-row" id="auraOpts"></div></div>
+      <div class="btn-row" style="margin:4px 0 0;">
+        <button class="btn btn-primary" onclick="enterCafe()">Order Up! ☕</button>
+        <button class="btn btn-secondary" onclick="goTo('landing')">← Back</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CAFÉ -->
+<div class="screen page" id="cafe">
+  <div class="cafe-sidebar">
+    <div class="cafe-logo">☕ Yasi's Café</div>
+    <div class="avatar-mini">
+      <div class="avatar-mini-box"><svg id="miniAvatarSVG" viewBox="0 0 160 190" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      <div class="avatar-mini-name" id="miniAuraTag">✨ Sparkles</div>
+    </div>
+    <div>
+      <div class="menu-section-title">☕ Drinks</div>
+      <div class="menu-item" onclick="showCategory('drinks')"><span class="menu-item-emoji">☕</span>Drinks Menu</div>
+    </div>
+    <div>
+      <div class="menu-section-title">🥐 Bakery</div>
+      <div class="menu-item" onclick="showCategory('bakery')"><span class="menu-item-emoji">🥐</span>Bakery Menu</div>
+    </div>
+    <div>
+      <div class="menu-section-title">🌶 Secret</div>
+      <div class="menu-item" onclick="showCategory('secret')"><span class="menu-item-emoji">🌶</span>Secret Menu</div>
+    </div>
+    <div class="staff-link"><a href="#" onclick="goTo('staff');return false;">🔒 Staff Only</a></div>
+  </div>
+
+  <div class="cafe-content">
+    <div class="cafe-header">
+      <h2 id="categoryTitle">☕ Drinks Menu</h2>
+      <div class="addons-row">
+        <div class="addon-chip" id="addon-sprinkles" onclick="toggleAddon('sprinkles')">🎊 Extra Sprinkles</div>
+        <div class="addon-chip" id="addon-whipped" onclick="toggleAddon('whipped')">🍦 Whipped Cream</div>
+        <div class="addon-chip" id="addon-double" onclick="toggleAddon('double')">⚡ Double Shot</div>
+        <div class="addon-chip" id="addon-napkin" onclick="toggleAddon('napkin')">📝 Napkin Note</div>
+      </div>
+    </div>
+    <div class="cafe-main-area">
+      <div class="cafe-menu-area"><div class="menu-grid" id="menuGrid"></div></div>
+      <div class="receipt-panel" id="receiptPanel">
+        <div class="receipt-top">
+          <div class="receipt-logo">☕ YASI'S CAFÉ</div>
+          <div class="receipt-sub">Where every visit counts 🌸</div>
+        </div>
+        <div id="receiptBody">
+          <div class="receipt-placeholder"><div style="font-size:2.4rem;margin-bottom:10px;">🧾</div>Order something from the menu!<br>Your receipt will print here.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STAFF ONLY -->
+<div class="screen page" id="staff">
+  <div class="staff-room">
+    <span class="door-emoji">🚪</span>
+    <h2>Back Room 💜</h2>
+    <div class="staff-note">Hey. I noticed you've been feeling a little off. You don't have to tell me why — I just wanted to build you a little place that feels warm. 🌸<br><br>This room is yours. No pressure, no expectations. Just love.</div>
+    <div class="staff-btns">
+      <button class="btn btn-primary" onclick="staffAction('comfort')">🫂 I want comfort</button>
+      <button class="btn btn-secondary" onclick="goTo('cafe');showCategory('drinks')">☕ Give me distraction</button>
+      <button class="btn" style="background:var(--mint);color:var(--dark);" onclick="staffAction('breathe')">🌬 Breathing exercise</button>
+      <div id="staffOutput" class="hidden" style="background:var(--warm);border-radius:16px;padding:18px;margin-top:6px;font-family:'Caveat',cursive;font-size:1.1rem;color:var(--brown);line-height:1.7;text-align:left;"></div>
+      <div>
+        <div style="font-weight:800;font-size:.82rem;color:var(--plum);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;">💬 Text them directly</div>
+        <div class="prefill-grid" id="prefillGrid"></div>
+      </div>
+    </div>
+    <br>
+    <button class="btn btn-ghost" onclick="goTo('cafe')">← Back to Café</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  FUNKO POP SVG AVATAR ENGINE
+// ══════════════════════════════════════════
+
+const SKIN_TONES = [
+  { id:'s1', fill:'#FFDFC4', shadow:'#edb896' },
+  { id:'s2', fill:'#F1C27D', shadow:'#c9924e' },
+  { id:'s3', fill:'#C68642', shadow:'#9e6320' },
+  { id:'s4', fill:'#8D5524', shadow:'#6a3610' },
+  { id:'s5', fill:'#4A2912', shadow:'#2c1508' },
+];
+
+const HAIR_STYLES = [
+  { id:'h1', label:'Short Neat' },
+  { id:'h2', label:'Bob Cut' },
+  { id:'h3', label:'Long Straight' },
+  { id:'h4', label:'Big Curly' },
+  { id:'h5', label:'Top Bun' },
+  { id:'h6', label:'Pigtails' },
+];
+
+const HAIR_COLORS = [
+  { id:'hc1', fill:'#160900' },
+  { id:'hc2', fill:'#4a2800' },
+  { id:'hc3', fill:'#b5651d' },
+  { id:'hc4', fill:'#d4a843' },
+  { id:'hc5', fill:'#c0392b' },
+  { id:'hc6', fill:'#8e44ad' },
+  { id:'hc7', fill:'#2471a3' },
+  { id:'hc8', fill:'#dce0e0' },
+];
+
+const OUTFITS = [
+  { id:'o1', label:'Cozy Hoodie' },
+  { id:'o2', label:'Cute Dress' },
+  { id:'o3', label:'Café Apron' },
+  { id:'o4', label:'Oversized Tee' },
+];
+
+const OUTFIT_COLORS = [
+  { id:'oc1', fill:'#f4a5a5' },
+  { id:'oc2', fill:'#a8d8b9' },
+  { id:'oc3', fill:'#a8c8e8' },
+  { id:'oc4', fill:'#d4a0b5' },
+  { id:'oc5', fill:'#f5c842' },
+  { id:'oc6', fill:'#8b5e83' },
+  { id:'oc7', fill:'#2c3e50' },
+  { id:'oc8', fill:'#f0e6d3' },
+];
+
+const ACCESSORIES = [
+  { id:'a0', label:'None' },
+  { id:'a1', label:'Star Clip' },
+  { id:'a2', label:'Big Bow' },
+  { id:'a3', label:'Glasses' },
+  { id:'a4', label:'Headphones' },
+  { id:'a5', label:'Crown' },
+  { id:'a6', label:'Cat Ears' },
+];
+
+const AURAS = [
+  { id:'au1', label:'✨ Sparkles', emoji:'✨' },
+  { id:'au2', label:'💖 Hearts',   emoji:'💖' },
+  { id:'au3', label:'🌙 Moonchild',emoji:'🌙' },
+  { id:'au4', label:'🔥 Main Char',emoji:'🔥' },
+  { id:'au5', label:'🌧 Rain Cloud',emoji:'🌧' },
+  { id:'au6', label:'🌿 Cottagecore',emoji:'🌿' },
+];
+
+// ── Current state ──
+let state = {
+  skin:       SKIN_TONES[0],
+  hair:       HAIR_STYLES[1],
+  hairColor:  HAIR_COLORS[0],
+  outfit:     OUTFITS[0],
+  outfitColor:OUTFIT_COLORS[0],
+  accessory:  ACCESSORIES[1],
+  aura:       AURAS[0],
+};
+
+// ── Color helpers ──
+function darken(hex, amt) {
+  const n = parseInt(hex.replace('#',''),16);
+  const r = Math.max(0,(n>>16)-amt), g = Math.max(0,((n>>8)&0xff)-amt), b = Math.max(0,(n&0xff)-amt);
+  return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+function lighten(hex, amt) {
+  const n = parseInt(hex.replace('#',''),16);
+  const r = Math.min(255,(n>>16)+amt), g = Math.min(255,((n>>8)&0xff)+amt), b = Math.min(255,(n&0xff)+amt);
+  return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+
+// ══ MASTER SVG BUILDER ══
+function buildFunkoSVG() {
+  const s  = state.skin.fill,    ss = state.skin.shadow;
+  const h  = state.hairColor.fill, hd = darken(h, 22);
+  const o  = state.outfitColor.fill;
+  const od = darken(o, 28);
+  const ol = lighten(o, 30);
+
+  return `
+  <!-- === AURA === -->
+  ${auraLayer()}
+
+  <!-- === SHADOW under feet === -->
+  <ellipse cx="80" cy="186" rx="30" ry="5" fill="rgba(0,0,0,0.10)"/>
+
+  <!-- === LEGS === -->
+  <rect x="57" y="148" width="19" height="35" rx="7" fill="${od}"/>
+  <rect x="84" y="148" width="19" height="35" rx="7" fill="${od}"/>
+
+  <!-- === SHOES === -->
+  <ellipse cx="67" cy="184" rx="14" ry="7" fill="#222"/>
+  <ellipse cx="93" cy="184" rx="14" ry="7" fill="#222"/>
+  <ellipse cx="62" cy="181" rx="6" ry="3" fill="#444"/>
+  <ellipse cx="88" cy="181" rx="6" ry="3" fill="#444"/>
+
+  <!-- === BODY / OUTFIT === -->
+  ${outfitLayer(o, od, ol, s)}
+
+  <!-- === NECK === -->
+  <rect x="72" y="83" width="16" height="14" rx="4" fill="${s}"/>
+  <rect x="72" y="88" width="16" height="8" fill="${ss}" opacity="0.4"/>
+
+  <!-- === HEAD (big Funko-style dome) === -->
+  <ellipse cx="80" cy="60" rx="44" ry="46" fill="${s}"/>
+  <!-- head shading right side -->
+  <ellipse cx="96" cy="68" rx="16" ry="22" fill="${ss}" opacity="0.18"/>
+  <!-- head highlight top-left -->
+  <ellipse cx="64" cy="42" rx="12" ry="9" fill="#ffffff" opacity="0.16"/>
+
+  <!-- === EARS === -->
+  <ellipse cx="36" cy="62" rx="8" ry="10" fill="${s}"/>
+  <ellipse cx="36" cy="62" rx="5" ry="6" fill="${ss}" opacity="0.35"/>
+  <ellipse cx="124" cy="62" rx="8" ry="10" fill="${s}"/>
+  <ellipse cx="124" cy="62" rx="5" ry="6" fill="${ss}" opacity="0.35"/>
+
+  <!-- === EYES (giant Funko black with big shine) === -->
+  <ellipse cx="63" cy="63" rx="11" ry="13" fill="#111827"/>
+  <ellipse cx="97" cy="63" rx="11" ry="13" fill="#111827"/>
+  <!-- iris colour tint -->
+  <ellipse cx="63" cy="65" rx="7" ry="8" fill="#1e3a5f" opacity="0.5"/>
+  <ellipse cx="97" cy="65" rx="7" ry="8" fill="#1e3a5f" opacity="0.5"/>
+  <!-- main shine dot -->
+  <circle cx="68" cy="58" r="4" fill="#ffffff"/>
+  <circle cx="102" cy="58" r="4" fill="#ffffff"/>
+  <!-- secondary small shine -->
+  <circle cx="58" cy="67" r="2" fill="#ffffff" opacity="0.55"/>
+  <circle cx="92" cy="67" r="2" fill="#ffffff" opacity="0.55"/>
+
+  <!-- === NOSE (tiny cute) === -->
+  <ellipse cx="80" cy="74" rx="2.5" ry="2" fill="${ss}" opacity="0.5"/>
+
+  <!-- === MOUTH === -->
+  <path d="M69 82 Q80 91 91 82" stroke="#c0737a" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+
+  <!-- === BLUSH === -->
+  <ellipse cx="50" cy="76" rx="9" ry="5.5" fill="#ff9898" opacity="0.40"/>
+  <ellipse cx="110" cy="76" rx="9" ry="5.5" fill="#ff9898" opacity="0.40"/>
+
+  <!-- === HAIR === -->
+  ${hairLayer(h, hd)}
+
+  <!-- === ACCESSORY === -->
+  ${accessoryLayer(h, o)}
+  `;
+}
+
+function hairLayer(h, hd) {
+  switch(state.hair.id) {
+    case 'h1': // Short neat
+      return `
+        <ellipse cx="80" cy="28" rx="44" ry="26" fill="${h}"/>
+        <rect x="36" y="28" width="88" height="22" fill="${h}"/>
+        <ellipse cx="80" cy="28" rx="42" ry="10" fill="${hd}" opacity="0.28"/>
+        <!-- little swoop -->
+        <path d="M56 26 Q80 18 104 26" stroke="${hd}" stroke-width="3" fill="none" opacity="0.4"/>
+      `;
+    case 'h2': // Bob
+      return `
+        <ellipse cx="80" cy="22" rx="46" ry="28" fill="${h}"/>
+        <rect x="34" y="28" width="92" height="30" fill="${h}"/>
+        <rect x="34" y="54" width="13" height="20" rx="6" fill="${h}"/>
+        <rect x="113" y="54" width="13" height="20" rx="6" fill="${h}"/>
+        <ellipse cx="80" cy="22" rx="44" ry="11" fill="${hd}" opacity="0.25"/>
+        <path d="M54 22 Q80 14 106 22" stroke="${hd}" stroke-width="3" fill="none" opacity="0.35"/>
+      `;
+    case 'h3': // Long straight
+      return `
+        <ellipse cx="80" cy="20" rx="46" ry="28" fill="${h}"/>
+        <rect x="34" y="26" width="92" height="24" fill="${h}"/>
+        <!-- long panels -->
+        <rect x="34" y="46" width="16" height="90" rx="8" fill="${h}"/>
+        <rect x="110" y="46" width="16" height="90" rx="8" fill="${h}"/>
+        <ellipse cx="80" cy="20" rx="44" ry="11" fill="${hd}" opacity="0.22"/>
+      `;
+    case 'h4': // Big curly
+      return `
+        <ellipse cx="80" cy="16" rx="48" ry="32" fill="${h}"/>
+        <rect x="32" y="24" width="96" height="24" fill="${h}"/>
+        <!-- side puffs -->
+        <circle cx="32" cy="46" r="14" fill="${h}"/>
+        <circle cx="128" cy="46" r="14" fill="${h}"/>
+        <circle cx="34" cy="66" r="12" fill="${h}"/>
+        <circle cx="126" cy="66" r="12" fill="${h}"/>
+        <circle cx="38" cy="84" r="10" fill="${h}"/>
+        <circle cx="122" cy="84" r="10" fill="${h}"/>
+        <!-- top puffs -->
+        <circle cx="56" cy="8"  r="18" fill="${h}"/>
+        <circle cx="80" cy="4"  r="18" fill="${h}"/>
+        <circle cx="104" cy="8" r="18" fill="${h}"/>
+        <ellipse cx="80" cy="16" rx="44" ry="12" fill="${hd}" opacity="0.2"/>
+      `;
+    case 'h5': // Top bun
+      return `
+        <ellipse cx="80" cy="26" rx="46" ry="22" fill="${h}"/>
+        <rect x="34" y="28" width="92" height="20" fill="${h}"/>
+        <!-- bun dome -->
+        <circle cx="80" cy="8" r="22" fill="${h}"/>
+        <circle cx="80" cy="8" r="22" fill="${hd}" opacity="0.22"/>
+        <!-- wrap line on bun -->
+        <circle cx="80" cy="8" r="14" fill="${h}"/>
+        <path d="M66 8 Q80 0 94 8" stroke="${hd}" stroke-width="2" fill="none" opacity="0.4"/>
+        <ellipse cx="80" cy="26" rx="44" ry="10" fill="${hd}" opacity="0.2"/>
+      `;
+    case 'h6': // Pigtails
+      return `
+        <ellipse cx="80" cy="22" rx="46" ry="26" fill="${h}"/>
+        <rect x="34" y="26" width="92" height="20" fill="${h}"/>
+        <!-- left pigtail -->
+        <path d="M36 48 Q8 68 18 112 Q28 136 36 112 Q26 88 40 68 Z" fill="${h}"/>
+        <!-- right pigtail -->
+        <path d="M124 48 Q152 68 142 112 Q132 136 124 112 Q134 88 120 68 Z" fill="${h}"/>
+        <!-- hair ties -->
+        <circle cx="36" cy="48" r="6" fill="#ff6b9d"/>
+        <circle cx="124" cy="48" r="6" fill="#ff6b9d"/>
+        <ellipse cx="80" cy="22" rx="44" ry="10" fill="${hd}" opacity="0.22"/>
+      `;
+    default: return '';
+  }
+}
+
+function outfitLayer(o, od, ol, s) {
+  switch(state.outfit.id) {
+    case 'o1': // Cozy hoodie
+      return `
+        <!-- body -->
+        <rect x="42" y="94" width="76" height="60" rx="12" fill="${o}"/>
+        <!-- kangaroo pocket -->
+        <rect x="60" y="126" width="40" height="24" rx="8" fill="${od}"/>
+        <!-- hood drawstrings -->
+        <line x1="74" y1="96" x2="71" y2="116" stroke="${od}" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="86" y1="96" x2="89" y2="116" stroke="${od}" stroke-width="3.5" stroke-linecap="round"/>
+        <!-- sleeves -->
+        <rect x="24" y="96" width="24" height="46" rx="12" fill="${o}"/>
+        <rect x="112" y="96" width="24" height="46" rx="12" fill="${o}"/>
+        <!-- cuffs -->
+        <rect x="24" y="132" width="24" height="10" rx="5" fill="${od}"/>
+        <rect x="112" y="132" width="24" height="10" rx="5" fill="${od}"/>
+        <!-- collar -->
+        <path d="M64 94 Q80 108 96 94" fill="${od}" opacity="0.55"/>
+        <!-- body highlight -->
+        <rect x="42" y="94" width="17" height="44" rx="8" fill="${ol}" opacity="0.18"/>
+        <!-- hands -->
+        <ellipse cx="36" cy="144" rx="9" ry="7" fill="${s}"/>
+        <ellipse cx="124" cy="144" rx="9" ry="7" fill="${s}"/>
+      `;
+    case 'o2': // Cute dress
+      return `
+        <!-- bodice -->
+        <rect x="52" y="94" width="56" height="38" rx="10" fill="${o}"/>
+        <!-- skirt -->
+        <path d="M42 130 Q48 160 80 160 Q112 160 118 130 Z" fill="${o}"/>
+        <path d="M44 130 Q50 156 80 156 Q110 156 116 130" stroke="${od}" stroke-width="1.5" fill="none"/>
+        <!-- sleeves -->
+        <ellipse cx="44" cy="102" rx="14" ry="10" fill="${o}"/>
+        <ellipse cx="116" cy="102" rx="14" ry="10" fill="${o}"/>
+        <!-- collar + bow -->
+        <path d="M68 94 Q80 106 92 94" fill="${od}" opacity="0.6"/>
+        <path d="M70 96 Q76 103 80 96 Q84 103 90 96" fill="#ff9dc6" opacity="0.8"/>
+        <!-- bodice trim -->
+        <rect x="52" y="94" width="56" height="7" rx="3" fill="${od}" opacity="0.35"/>
+        <!-- star detail -->
+        <text x="80" y="124" font-size="14" fill="${od}" opacity="0.55" text-anchor="middle">✦</text>
+        <!-- highlight -->
+        <rect x="52" y="94" width="14" height="38" rx="7" fill="${ol}" opacity="0.16"/>
+        <!-- hands -->
+        <ellipse cx="36" cy="108" rx="9" ry="7" fill="${s}"/>
+        <ellipse cx="124" cy="108" rx="9" ry="7" fill="${s}"/>
+      `;
+    case 'o3': // Café apron
+      return `
+        <!-- base shirt -->
+        <rect x="44" y="94" width="72" height="60" rx="12" fill="#fff8f0"/>
+        <!-- sleeves -->
+        <rect x="24" y="96" width="24" height="44" rx="12" fill="#fff8f0"/>
+        <rect x="112" y="96" width="24" height="44" rx="12" fill="#fff8f0"/>
+        <!-- apron bib -->
+        <rect x="58" y="100" width="44" height="52" rx="7" fill="${o}"/>
+        <!-- apron pocket -->
+        <rect x="65" y="130" width="30" height="20" rx="6" fill="${od}"/>
+        <text x="80" y="145" font-size="12" text-anchor="middle" fill="#fff" opacity="0.85">☕</text>
+        <!-- apron strings at neck -->
+        <path d="M58 100 Q48 92 44 86" stroke="${o}" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M102 100 Q112 92 116 86" stroke="${o}" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <!-- apron highlight -->
+        <rect x="58" y="100" width="13" height="44" rx="6" fill="${ol}" opacity="0.18"/>
+        <!-- hands -->
+        <ellipse cx="36" cy="142" rx="9" ry="7" fill="${s}"/>
+        <ellipse cx="124" cy="142" rx="9" ry="7" fill="${s}"/>
+      `;
+    case 'o4': // Oversized tee
+      return `
+        <!-- body -->
+        <rect x="36" y="94" width="88" height="62" rx="16" fill="${o}"/>
+        <!-- big sleeves -->
+        <rect x="16" y="94" width="28" height="56" rx="14" fill="${o}"/>
+        <rect x="116" y="94" width="28" height="56" rx="14" fill="${o}"/>
+        <!-- collar scoop -->
+        <path d="M58 94 Q80 110 102 94" fill="${od}" opacity="0.45"/>
+        <!-- star graphic -->
+        <text x="80" y="134" font-size="22" text-anchor="middle" fill="${od}" opacity="0.55">☆</text>
+        <!-- cuffs -->
+        <rect x="16" y="140" width="28" height="10" rx="5" fill="${od}" opacity="0.45"/>
+        <rect x="116" y="140" width="28" height="10" rx="5" fill="${od}" opacity="0.45"/>
+        <!-- highlight -->
+        <rect x="36" y="94" width="20" height="50" rx="10" fill="${ol}" opacity="0.16"/>
+        <!-- hands -->
+        <ellipse cx="30" cy="152" rx="9" ry="7" fill="${s}"/>
+        <ellipse cx="130" cy="152" rx="9" ry="7" fill="${s}"/>
+      `;
+    default: return '';
+  }
+}
+
+function accessoryLayer(h, o) {
+  const acc = state.accessory;
+  if (!acc || acc.id === 'a0') return '';
+  switch(acc.id) {
+    case 'a1': // Star clip
+      return `
+        <polygon points="52,24 54,18 56,24 62,24 57,28 59,34 54,30 49,34 51,28 46,24" fill="#f5c842" stroke="#e6b800" stroke-width="1"/>
+      `;
+    case 'a2': // Big bow
+      return `
+        <!-- left wing -->
+        <path d="M52 16 Q44 6 54 18 Q44 30 52 20 Z" fill="#ff6b9d"/>
+        <!-- right wing -->
+        <path d="M76 16 Q84 6 74 18 Q84 30 76 20 Z" fill="#ff6b9d"/>
+        <!-- centre knot -->
+        <ellipse cx="64" cy="18" rx="5" ry="4" fill="#ff9dc6"/>
+        <!-- shading -->
+        <path d="M52 16 Q46 10 54 18" stroke="#e05585" stroke-width="1" fill="none" opacity="0.6"/>
+        <path d="M76 16 Q82 10 74 18" stroke="#e05585" stroke-width="1" fill="none" opacity="0.6"/>
+      `;
+    case 'a3': // Round glasses
+      return `
+        <!-- frames -->
+        <circle cx="63" cy="63" r="13" stroke="#2c2c2c" stroke-width="3" fill="none" opacity="0.55"/>
+        <circle cx="97" cy="63" r="13" stroke="#2c2c2c" stroke-width="3" fill="none" opacity="0.55"/>
+        <!-- glass tint -->
+        <circle cx="63" cy="63" r="11" fill="#a8d8ea" opacity="0.18"/>
+        <circle cx="97" cy="63" r="11" fill="#a8d8ea" opacity="0.18"/>
+        <!-- bridge -->
+        <line x1="76" y1="62" x2="84" y2="62" stroke="#2c2c2c" stroke-width="2.5"/>
+        <!-- arms -->
+        <line x1="37" y1="60" x2="50" y2="62" stroke="#2c2c2c" stroke-width="2.5"/>
+        <line x1="110" y1="62" x2="124" y2="60" stroke="#2c2c2c" stroke-width="2.5"/>
+        <!-- lens shine -->
+        <path d="M55 56 Q60 52 65 55" stroke="#fff" stroke-width="2" fill="none" opacity="0.5" stroke-linecap="round"/>
+        <path d="M89 56 Q94 52 99 55" stroke="#fff" stroke-width="2" fill="none" opacity="0.5" stroke-linecap="round"/>
+      `;
+    case 'a4': // Headphones
+      return `
+        <!-- headband arc -->
+        <path d="M36 54 Q36 18 80 18 Q124 18 124 54" stroke="#333" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <!-- left cup -->
+        <rect x="26" y="50" width="16" height="26" rx="8" fill="#444"/>
+        <rect x="27" y="51" width="14" height="24" rx="7" fill="${h}"/>
+        <!-- right cup -->
+        <rect x="118" y="50" width="16" height="26" rx="8" fill="#444"/>
+        <rect x="119" y="51" width="14" height="24" rx="7" fill="${h}"/>
+        <!-- cup shine -->
+        <ellipse cx="32" cy="55" rx="4" ry="3" fill="#fff" opacity="0.25"/>
+        <ellipse cx="126" cy="55" rx="4" ry="3" fill="#fff" opacity="0.25"/>
+      `;
+    case 'a5': // Crown
+      return `
+        <!-- crown body -->
+        <polygon points="48,28 58,10 70,22 80,6 90,22 102,10 112,28 48,28" fill="#f5c842" stroke="#d4a800" stroke-width="1.5"/>
+        <!-- gem tops -->
+        <circle cx="80" cy="10" r="4" fill="#ff6b6b"/>
+        <circle cx="62" cy="17" r="3" fill="#6bcfff"/>
+        <circle cx="98" cy="17" r="3" fill="#6bcfff"/>
+        <!-- crown band -->
+        <rect x="48" y="24" width="64" height="6" rx="2" fill="#d4a800"/>
+      `;
+    case 'a6': // Cat ears
+      return `
+        <!-- left ear -->
+        <polygon points="38,46 30,16 56,32" fill="${h}" stroke="${darken(h,22)}" stroke-width="1.5"/>
+        <!-- left inner ear -->
+        <polygon points="40,42 34,20 52,32" fill="#ff9dc6" opacity="0.7"/>
+        <!-- right ear -->
+        <polygon points="122,46 130,16 104,32" fill="${h}" stroke="${darken(h,22)}" stroke-width="1.5"/>
+        <!-- right inner ear -->
+        <polygon points="120,42 126,20 108,32" fill="#ff9dc6" opacity="0.7"/>
+      `;
+    default: return '';
+  }
+}
+
+function auraLayer() {
+  switch(state.aura.id) {
+    case 'au1': return `<text x="10" y="28" font-size="13" opacity=".7">✨</text><text x="132" y="46" font-size="11" opacity=".6">✨</text><text x="16" y="112" font-size="10" opacity=".5">⭐</text><text x="130" y="118" font-size="13" opacity=".7">✨</text><text x="66" y="7" font-size="10" opacity=".6">⭐</text>`;
+    case 'au2': return `<text x="10" y="36" font-size="15" opacity=".7">💖</text><text x="130" y="28" font-size="12" opacity=".6">💕</text><text x="16" y="104" font-size="10" opacity=".5">💗</text><text x="128" y="112" font-size="15" opacity=".7">💖</text><text x="62" y="7" font-size="10" opacity=".5">💕</text>`;
+    case 'au3': return `<text x="10" y="26" font-size="14" opacity=".7">🌙</text><text x="132" y="44" font-size="10" opacity=".6">⭐</text><text x="14" y="112" font-size="10" opacity=".5">✨</text><text x="128" y="110" font-size="14" opacity=".7">🌟</text><text x="66" y="7" font-size="12" opacity=".6">🌙</text>`;
+    case 'au4': return `<text x="10" y="32" font-size="15" opacity=".85">🔥</text><text x="128" y="42" font-size="15" opacity=".85">🔥</text><text x="16" y="110" font-size="10" opacity=".65">🔥</text><text x="126" y="120" font-size="10" opacity=".65">⚡</text><text x="64" y="7" font-size="12" opacity=".75">⚡</text>`;
+    case 'au5':
+      return `
+        <ellipse cx="26" cy="16" rx="20" ry="13" fill="#c5d5e8" opacity=".6"/>
+        <ellipse cx="40" cy="11" rx="15" ry="11" fill="#c5d5e8" opacity=".6"/>
+        <line x1="20" y1="29" x2="18" y2="44" stroke="#7ab4d8" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+        <line x1="30" y1="29" x2="28" y2="44" stroke="#7ab4d8" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+        <line x1="40" y1="27" x2="38" y2="42" stroke="#7ab4d8" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+        <ellipse cx="128" cy="20" rx="18" ry="11" fill="#c5d5e8" opacity=".5"/>
+        <line x1="122" y1="31" x2="120" y2="46" stroke="#7ab4d8" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+        <line x1="132" y1="31" x2="130" y2="46" stroke="#7ab4d8" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+      `;
+    case 'au6': return `<text x="8" y="28" font-size="14" opacity=".7">🌿</text><text x="130" y="38" font-size="12" opacity=".6">🍃</text><text x="12" y="112" font-size="10" opacity=".5">🌸</text><text x="128" y="118" font-size="14" opacity=".7">🌿</text><text x="62" y="7" font-size="10" opacity=".6">🌸</text>`;
+    default: return '';
+  }
+}
+
+// ── Render to any SVG element ──
+function renderFunko(svgEl) {
+  svgEl.innerHTML = buildFunkoSVG();
+}
+
+function refreshFunko() {
+  renderFunko(document.getElementById('funkoSVG'));
+  renderFunko(document.getElementById('miniAvatarSVG'));
+}
+
+// ══ BUILD PICKER UI ══
+function buildPicker() {
+  makeSwatches('skinOpts',       SKIN_TONES,    'skin',       v => { state.skin = v;        refreshFunko(); });
+  makeOptions( 'hairOpts',       HAIR_STYLES,   'hair',       v => { state.hair = v;        refreshFunko(); });
+  makeSwatches('hairColorOpts',  HAIR_COLORS,   'hairColor',  v => { state.hairColor = v;   refreshFunko(); });
+  makeOptions( 'outfitOpts',     OUTFITS,       'outfit',     v => { state.outfit = v;      refreshFunko(); });
+  makeSwatches('outfitColorOpts',OUTFIT_COLORS, 'outfitColor',v => { state.outfitColor = v; refreshFunko(); });
+  makeOptions( 'accessoryOpts',  ACCESSORIES,   'accessory',  v => { state.accessory = v;   refreshFunko(); });
+  makeOptions( 'auraOpts',       AURAS,         'aura',       v => { state.aura = v;        refreshFunko(); });
+}
+
+function makeSwatches(id, items, key, cb) {
+  const el = document.getElementById(id);
+  items.forEach(item => {
+    const btn = document.createElement('button');
+    btn.className = 'swatch' + (state[key].id === item.id ? ' sel' : '');
+    btn.style.background = item.fill;
+    btn.title = item.label || '';
+    btn.onclick = () => {
+      el.querySelectorAll('.swatch').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      cb(item);
+    };
+    el.appendChild(btn);
+  });
+}
+
+function makeOptions(id, items, key, cb) {
+  const el = document.getElementById(id);
+  items.forEach(item => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn' + (state[key].id === item.id ? ' sel' : '');
+    btn.textContent = item.label || item.emoji || item.id;
+    btn.onclick = () => {
+      el.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      cb(item);
+    };
+    el.appendChild(btn);
+  });
+}
+
+// ══════════════════════════════════
+// CONTENT
+// ══════════════════════════════════
+const compliments = ["You are THAT girl btw","Your aura is literally a paid subscription. Not everyone can afford it.","You have the kind of energy that makes rooms feel warmer.","Your brain is one of the most interesting places I've ever been.","You care so deeply about people. That is incredibly rare.","You notice things other people walk past. That's a superpower.","You're funny in a way that can't be faked or learned. It's just you.","The world is genuinely better with you actively in it.","You are someone people feel lucky to know, even if they don't say it.","Your laugh could solve a lot of the world's problems.","You're the kind of person who makes other people braver.","you really have a big ass"];
+const jokes = ["Your personality is so good it should be illegal in some states.","67","Therapist: 'What's your coping mechanism?' You: 'Café menu items, apparently.'","Breaking news: local person is extremely that girl despite all odds.","Scientists confirm: your vibe is measurably more pleasant than most people's full effort.","Plot twist: you were the main character the whole time. The director is obsessed with you.","Mercury is in retrograde but honestly it's scared of you.","Fortune says: chaos incoming, but you're built for it. Tragically iconic.","Your villain era is taking too long. Just be the hero. It's faster."];
+const missions = ["Send a meme to someone who makes you laugh. Right now. Go.","Look out a window for 45 seconds. Just look. Nothing else.","Drink a glass of water like you're in a slow-motion movie.","Text someone 'you're really cool' and then close your phone immediately.","Name one thing in the room that makes you feel even 2% calmer.","Do three really big slow blinks. You are a cat. You are unbothered.","Stretch your arms up really high. You're a building. A very cute building."];
+const softNotes = ["You don't have to be doing well to deserve gentleness. You deserve it right now, as you are.","There's no right way to feel this. You're not doing it wrong.","It's okay if today was heavy. You're still here, and that matters.","You don't have to explain your feelings for them to be valid. They already are.","You don't have to fix everything today. You really, genuinely don't.","Some days just exist to be survived. You're surviving. That counts.","Hey. You're doing better than your brain is telling you right now."];
+const fortunes = ["A kind word is coming your way. Also: extra cheese on the next thing you eat.","Your next chapter is being written. It features your favourite things and also snacks.","Something small and lovely is about to happen. Don't miss it.","The universe owes you a really good day. Collect it whenever you're ready.","Fortune says: rest is not laziness. The cookie said so. It's legally binding.","Your path is winding because the best views need the longer route."];
+const memories = ["do you remember you shitted in the bathroom floor while talking to your friend? cuz I do","Remember that time you made everyone laugh so hard nobody could breathe? You did that.","There was a moment you were really kind to someone who needed it. You probably don't remember. They do.","That one time things felt impossible and you got through it anyway. You did that quietly and on your own. Legend behaviour."];
+const animals = ["🐱","🐶","🐰","🦊","🦦","🦥","🐨","🐧","🦭","🐣","🦔"];
+const animalSoftLines = ["You're doing your best and that's enough, full stop.","No thoughts, just softness. You're okay.","This little creature and I both think you're great.","Sometimes existing is the whole mission. You're nailing it."];
+const tips = ["Tip: You are the secret ingredient.","Tip: Please hydrate. I will know if you don't.","Tip: Comfort is not a reward for productivity. It's just yours.","Tip: Today's tasks: exist. Optional: thrive."];
+const napkinNotes = ["Love you. I'm here. That doesn't change. 💜","You are not a burden. You are the person I chose to care about.","This too. All of this. I'm with you through it.","No matter what. You know that, right? No matter what. 🌸"];
+const prefillMessages = ["can you hype me up pls 🥺","i don't know why i'm sad, but i am","can we hang out soon?","send me something funny"];
+const comfortMessages = ["You don't have to be okay right now. You're allowed to just be here. 🌸","Feeling this deeply means you care a lot. That's not a flaw — it's you.","You are so loved. More than you currently believe, I promise.","You don't have to perform okayness. Not here. Not with me."];
+
+const drinks = [
+  {id:'espresso',emoji:'☕',name:'Espresso Shot',desc:'One short chaotic hype line. Fast and unfiltered.',tag:'Drinks'},
+  {id:'chaos',emoji:'🧊',name:'Iced Chaos Latte',desc:'Random wheel spin: joke, compliment, mission, or soft note.',tag:'Drinks'},
+  {id:'cocoa',emoji:'🍫',name:'Hot Cocoa (Soft Mode)',desc:'A gentle comfort note. No explanations needed.',tag:'Drinks'},
+  {id:'matcha',emoji:'🍵',name:'Matcha Motivation',desc:'A tiny 1–3 minute low-energy mission.',tag:'Drinks'},
+  {id:'decaf',emoji:'🧠',name:'Decaf for Overthinking',desc:'Grounding exercise + funny brain moment.',tag:'Drinks'},
+];
+const bakery = [
+  {id:'fortune',emoji:'🥠',name:'Cookie Fortune',desc:'A fortune cookie just for you. Rare golden ones exist.',tag:'Bakery'},
+  {id:'croissant',emoji:'🥐',name:'Croissant of Comfort',desc:'An "open when you feel heavy" micro-letter.',tag:'Bakery'},
+  {id:'cinnamon',emoji:'🌀',name:'Cinnamon Roll of Calm',desc:'A breathing exercise animation.',tag:'Bakery'},
+  {id:'brownie',emoji:'🍫',name:'Brownie Bite (Memory)',desc:'A tiny sweet memory to hold onto.',tag:'Bakery'},
+];
+const secret = [
+  {id:'threat',emoji:'🥊',name:"Barista's Threat ❤️",desc:'Affectionate violence against your sadness.',tag:'Secret'},
+  {id:'sampler',emoji:'🎉',name:'Serotonin Sampler',desc:'3 boosts in one: joke + compliment + mission.',tag:'Secret'},
+  {id:'nothoughts',emoji:'🐾',name:'No Thoughts Special',desc:"Cute animal + one soft sentence. That's it.",tag:'Secret'},
+  {id:'soup',emoji:'🍲',name:'Emergency Soup',desc:'The bare minimum plan when everything is too much.',tag:'Secret'},
+];
+
+// ── App state ──
+let activeAddons = {sprinkles:false,whipped:false,double:false,napkin:false};
+let receiptCount = 1000;
+const PHONE = "+16476071694";
+
+// ══ INIT ══
+function init() {
+  createFloaters();
+  buildPicker();
+  refreshFunko();
+  showCategory('drinks');
+  buildPrefills();
+}
+
+function createFloaters() {
+  ["☕","🌸","✨","🍫","🥐","💜","🌙","⭐","🌿","🫧"].forEach(el => {
+    const div = document.createElement('div');
+    div.className = 'float-el';
+    div.textContent = el;
+    div.style.left = (Math.random()*95)+'%';
+    div.style.animationDuration = (8+Math.random()*10)+'s';
+    div.style.animationDelay = (Math.random()*10)+'s';
+    div.style.fontSize = (1.2+Math.random())+'rem';
+    document.getElementById('floaters').appendChild(div);
+  });
+}
+
+const bubbles = ["hi… one serotonin please 🥺","i'm here for chaos.","barista, surprise me.","running on vibes only.","one soft drink please, hold the feelings."];
+
+function enterCafe() {
+  refreshFunko();
+  document.getElementById('miniAuraTag').textContent = state.aura.emoji + ' ' + state.aura.label.split(' ').slice(1).join(' ');
+  goTo('cafe');
+}
+
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function showCategory(cat) {
+  const cats={drinks,bakery,secret};
+  const titles={drinks:"☕ Drinks Menu",bakery:"🥐 Bakery",secret:"🌶 Secret Menu"};
+  document.getElementById('categoryTitle').textContent = titles[cat];
+  const grid = document.getElementById('menuGrid');
+  grid.innerHTML = '';
+  cats[cat].forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'menu-card';
+    card.innerHTML = `<div class="card-emoji">${item.emoji}</div><div class="card-name">${item.name}</div><div class="card-desc">${item.desc}</div><div class="card-tag">${item.tag}</div>`;
+    card.onclick = () => generateReceipt(item);
+    grid.appendChild(card);
+  });
+}
+
+function toggleAddon(name) {
+  activeAddons[name] = !activeAddons[name];
+  document.getElementById('addon-'+name).classList.toggle('addon-on', activeAddons[name]);
+}
+
+function generateReceipt(item) {
+  receiptCount++;
+  const content = getContent(item.id);
+  let extras = [];
+  if(activeAddons.double)   extras.push({label:'⚡ Double Shot',   text: getContent(item.id)});
+  if(activeAddons.whipped)  extras.push({label:'🍦 Whipped Cream', text: pick(compliments)});
+  if(activeAddons.sprinkles){extras.push({label:'🎊 Sprinkles Tip', text: pick(tips)}); launchConfetti();}
+  if(activeAddons.napkin)   extras.push({label:'📝 Napkin Note',   text: pick(napkinNotes)});
+
+  const timeStr = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const extraRows = extras.map(e=>`<div class="receipt-row receipt-content"><span class="receipt-content-label">${e.label}</span><span class="receipt-content-text">${e.text}</span></div>`).join('');
+
+  document.getElementById('receiptBody').innerHTML = `
+    <div class="receipt-row"><span>Receipt #</span><span>${receiptCount}</span></div>
+    <div class="receipt-row"><span>Customer:</span><span>Yasi ${state.aura.emoji}</span></div>
+    <div class="receipt-row"><span>Item:</span><span>${item.emoji} ${item.name}</span></div>
+    <div class="receipt-row"><span>Time:</span><span>${timeStr}</span></div>
+    <div class="receipt-row receipt-content"><span class="receipt-content-label">✦ Your Order</span><span class="receipt-content-text">${content}</span></div>
+    ${extraRows}
+    <div class="receipt-row receipt-total"><span>Ingredients</span><span>1 heart • 0 pressure</span></div>
+    <div class="receipt-row"><span>Total</span><span>$0.00</span></div>
+    <div class="receipt-row"><span>Paid by</span><span>Love 💜</span></div>
+    <div class="receipt-tip">${pick(softNotes)}</div>
+  `;
+  document.getElementById('receiptPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function getContent(id) {
+  switch(id){
+    case 'espresso':   return pick(compliments).toUpperCase()+" 💥";
+    case 'chaos':      return (()=>{const w=[()=>"🎰 Compliment: "+pick(compliments),()=>"😂 Joke: "+pick(jokes),()=>"🎯 Mission: "+pick(missions),()=>"💌 Soft note: "+pick(softNotes),()=>"🥠 Fortune: "+pick(fortunes)];return pick(w)();})();
+    case 'cocoa':      return "🫂 "+pick(softNotes);
+    case 'matcha':     return "Mission: "+pick(missions);
+    case 'decaf':      return "Name 3 things you can see right now. Take a breath. Also: "+pick(jokes);
+    case 'fortune':    return Math.random()<0.2 ? "🌟 GOLDEN COOKIE 🌟 "+pick(fortunes)+" Also: you're kind of incredible and I think about that a lot." : "🥠 "+pick(fortunes);
+    case 'croissant':  return "💌 Open when you feel heavy: "+pick(softNotes);
+    case 'cinnamon':   return "🌀 Breathe in for 4 counts. Hold for 4. Out for 6. Again. You've got this.";
+    case 'brownie':    return pick(memories);
+    case 'threat':     return "🥊 I will fight your sadness in the parking lot. But first — "+pick(missions);
+    case 'sampler':    return pick(jokes)+" — "+pick(compliments)+" — Mission: "+pick(missions);
+    case 'nothoughts': return pick(animals)+" "+pick(animalSoftLines);
+    case 'soup':       return "Step 1: Drink some water. Step 2: Sit somewhere soft. Step 3: You've already done enough. 🍲";
+    default:           return pick(compliments);
+  }
+}
+
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+function launchConfetti() {
+  const colors=['#f4a5a5','#d4a0b5','#f5c842','#a8d8b9','#a8c8e8','#ffcba4'];
+  for(let i=0;i<40;i++){
+    setTimeout(()=>{
+      const c=document.createElement('div');
+      c.className='confetti-piece';
+      c.style.left=(Math.random()*100)+'vw';
+      c.style.top='-10px';
+      c.style.background=colors[Math.floor(Math.random()*colors.length)];
+      c.style.animationDuration=(1+Math.random())+'s';
+      c.style.animationDelay=(Math.random()*.5)+'s';
+      c.style.width=c.style.height=(6+Math.random()*8)+'px';
+      document.body.appendChild(c);
+      setTimeout(()=>c.remove(),2500);
+    },i*30);
+  }
+}
+
+function staffAction(action){
+  const out=document.getElementById('staffOutput');
+  out.classList.remove('hidden');
+  if(action==='comfort') out.innerHTML=`<div style="font-size:1.8rem;margin-bottom:8px;">🫂</div>${pick(comfortMessages)}`;
+  else if(action==='breathe') out.innerHTML=`<div class="breathing-circle"></div><div class="breathing-text">Breathe in as it grows… out as it shrinks.<br>Just this. For a moment. You're safe.</div>`;
+}
+
+function buildPrefills(){
+  const grid=document.getElementById('prefillGrid');
+  prefillMessages.forEach(msg=>{
+    const btn=document.createElement('button');
+    btn.className='prefill-btn';
+    btn.textContent=msg;
+    btn.onclick=()=>{
+      if(PHONE){window.open(`sms:${PHONE}?body=${encodeURIComponent(msg)}`);}
+      else{
+        navigator.clipboard.writeText(msg).then(()=>{
+          btn.textContent="✓ Copied!";
+          setTimeout(()=>{btn.textContent=msg;},1500);
+        }).catch(()=>{btn.textContent="✓ Ready!";setTimeout(()=>{btn.textContent=msg;},1500);});
+      }
+    };
+    grid.appendChild(btn);
+  });
+}
+
+init();
+</script>
+</body>
+</html>
